@@ -1,4 +1,4 @@
-use lsp_types::{CompletionList, DefinitionResponse, Hover, Location};
+use lsp_types::{CompletionList, DefinitionResponse, Hover, Location, Range, WorkspaceEdit};
 use serde::Serialize;
 
 macro_rules! define_request {
@@ -143,6 +143,8 @@ define_request! {
     FindReferences(ReferenceParams) = "textDocument/references",
     Hover(HoverParams) = "textDocument/hover",
     Completion(CompletionParams) = "textDocument/completion",
+    PrepareRename(PrepareRenameParams) = "textDocument/prepareRename",
+    Rename(RenameParams) = "textDocument/rename",
 }
 
 define_response! {
@@ -150,6 +152,8 @@ define_response! {
     Locations(Vec<Location>),
     Hover(Option<Hover>),
     CompletionList(CompletionList),
+    Range(Option<Range>),
+    WorkspaceEdit(WorkspaceEdit),
 }
 
 define_notification! {

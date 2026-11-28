@@ -6,16 +6,18 @@ use lsp_server::Message;
 use lsp_types::{
     CompletionItem, CompletionItemLabelDetails, CompletionList, CompletionParams, Contents,
     DefinitionParams, DidChangeTextDocumentParams, DidChangeWorkspaceFoldersParams,
-    DidCloseTextDocumentParams, DidOpenTextDocumentParams, DidSaveTextDocumentParams, Hover,
-    HoverParams, Location, MarkupContent, MarkupKind, PositionEncodingKind, ReferenceParams,
-    TextDocumentIdentifier, TextDocumentPositionParams, Uri, VersionedTextDocumentIdentifier,
+    DidCloseTextDocumentParams, DidOpenTextDocumentParams, DidSaveTextDocumentParams,
+    DocumentChange, Edit, Hover, HoverParams, Location, MarkupContent, MarkupKind,
+    OptionalVersionedTextDocumentIdentifier, PositionEncodingKind, PrepareRenameParams, Range,
+    ReferenceParams, RenameParams, TextDocumentEdit, TextDocumentIdentifier,
+    TextDocumentPositionParams, TextEdit, Uri, VersionedTextDocumentIdentifier, WorkspaceEdit,
     WorkspaceFoldersChangeEvent,
 };
 
 use crate::{
     messages::{Notification, Request, Response},
     text::{Change, Position, PositionEncoding},
-    workspace::Workspace,
+    workspace::{OptionalVersionedUri, Workspace},
 };
 
 struct Server {
@@ -48,7 +50,7 @@ pub fn run_server(connection: lsp_server::Connection) -> anyhow::Result<()> {
         })
         .into_iter()
         .flatten()
-        .map(|f| f.uri.into());
+        .map(|f| f.uri);
     let mut server = Server {
         connection,
         workspace: Workspace::new(encoding, folders),
@@ -77,11 +79,10 @@ pub fn run_server(connection: lsp_server::Connection) -> anyhow::Result<()> {
 
 fn choose_position_encoding(capabilities: &lsp_types::ClientCapabilities) -> PositionEncoding {
     let mut has_utf8 = false;
-    if let Some(general) = &capabilities.general {
-        if let Some(encodings) = &general.position_encodings {
+    if let Some(general) = &capabilities.general
+        && let Some(encodings) = &general.position_encodings {
             has_utf8 = encodings.contains(&PositionEncodingKind::UTF8);
         }
-    }
 
     if has_utf8 {
         PositionEncoding::Utf8
@@ -111,6 +112,14 @@ fn server_capabilities(encoding: PositionEncoding) -> lsp_types::ServerCapabilit
             }),
             ..Default::default()
         }),
+        rename_provider: Some(lsp_types::RenameProvider::RenameOptions(
+            lsp_types::RenameOptions {
+                prepare_provider: Some(true),
+                work_done_progress_options: lsp_types::WorkDoneProgressOptions {
+                    work_done_progress: None,
+                },
+            },
+        )),
         ..Default::default()
     }
 }
@@ -159,15 +168,13 @@ impl Server {
             ) => {
                 let locations = self
                     .workspace
-                    .find_references(&uri.into(), position.into())?
+                    .find_references(&uri, position.into())?
                     .into_iter()
-                    .map(|(uri, range)| {
-                        Ok(Location {
-                            uri: uri.try_into()?,
-                            range: range.into(),
-                        })
+                    .map(|(versioned_uri, range)| Location {
+                        uri: versioned_uri.uri,
+                        range: range.into(),
                     })
-                    .collect::<anyhow::Result<_>>()?;
+                    .collect_vec();
 
                 self.connection
                     .sender
@@ -186,7 +193,7 @@ impl Server {
             ) => {
                 let hover = self
                     .workspace
-                    .hover(&uri.into(), position.into())
+                    .hover(&uri, position.into())
                     .inspect_err(|err| tracing::warn!("Error resolving hover: {err}"))
                     .ok()
                     .map(|(contents, range)| Hover {
@@ -218,6 +225,44 @@ impl Server {
                     .sender
                     .send(Response::CompletionList(id, list).into())?;
             }
+            Request::PrepareRename(
+                id,
+                PrepareRenameParams {
+                    text_document_position_params:
+                        TextDocumentPositionParams {
+                            text_document: TextDocumentIdentifier { uri },
+                            position,
+                        },
+                    ..
+                },
+            ) => {
+                let range = self
+                    .workspace
+                    .prepare_rename(uri, position.into())?
+                    .map(Range::from);
+
+                self.connection
+                    .sender
+                    .send(Response::Range(id, range).into())?;
+            }
+            Request::Rename(
+                id,
+                RenameParams {
+                    new_name,
+                    text_document_position_params:
+                        TextDocumentPositionParams {
+                            text_document: TextDocumentIdentifier { uri },
+                            position,
+                        },
+                    ..
+                },
+            ) => {
+                let edit = self.rename(uri, position.into(), new_name)?;
+
+                self.connection
+                    .sender
+                    .send(Response::WorkspaceEdit(id, edit).into())?;
+            }
         }
 
         Ok(ControlFlow::Continue(()))
@@ -230,36 +275,39 @@ impl Server {
         match Notification::try_from(notification)? {
             Notification::Exit => return Ok(ControlFlow::Break(())),
             Notification::DidOpenTextDocument(DidOpenTextDocumentParams { text_document }) => {
-                self.workspace
-                    .open_document(text_document.uri.into(), text_document.text)?;
+                self.workspace.open_document(
+                    text_document.uri,
+                    text_document.version,
+                    text_document.text,
+                )?;
             }
             Notification::DidChangeTextDocument(DidChangeTextDocumentParams {
                 text_document:
                     VersionedTextDocumentIdentifier {
                         text_document_identifier: TextDocumentIdentifier { uri },
-                        ..
+                        version,
                     },
                 content_changes,
             }) => {
                 let changes = content_changes.into_iter().map(Change::from).collect_vec();
-                self.workspace.change_document(uri.into(), changes)?;
+                self.workspace.change_document(uri, version, changes)?;
             }
             Notification::DidSaveTextDocument(DidSaveTextDocumentParams {
                 text_document, ..
             }) => {
-                self.workspace.save_document(&text_document.uri.into())?;
+                self.workspace.save_document(&text_document.uri)?;
             }
             Notification::DidCloseTextDocument(DidCloseTextDocumentParams { text_document }) => {
-                self.workspace.close_document(text_document.uri.into())?;
+                self.workspace.close_document(text_document.uri)?;
             }
             Notification::DidChangeWorkspaceFolders(DidChangeWorkspaceFoldersParams {
                 event: WorkspaceFoldersChangeEvent { added, removed },
             }) => {
                 for folder in added {
-                    self.workspace.add_folder(&folder.uri.into());
+                    self.workspace.add_folder(&folder.uri);
                 }
                 for folder in removed {
-                    self.workspace.remove_folder(&folder.uri.into());
+                    self.workspace.remove_folder(&folder.uri);
                 }
             }
             _ => {}
@@ -271,7 +319,7 @@ impl Server {
     pub fn complete(&self, uri: Uri, position: Position) -> anyhow::Result<CompletionList> {
         let items = self
             .workspace
-            .complete(&uri.into(), position.into())?
+            .complete(&uri, position)?
             .map(|(name, kind)| CompletionItem {
                 label: name,
                 label_details: Some(CompletionItemLabelDetails {
@@ -289,5 +337,47 @@ impl Server {
             items,
             ..Default::default()
         })
+    }
+
+    fn rename(
+        &self,
+        uri: Uri,
+        position: Position,
+        new_name: String,
+    ) -> anyhow::Result<WorkspaceEdit> {
+        let changes = self
+            .workspace
+            .rename(uri, position, new_name)?
+            .into_iter()
+            .map(|(versioned_uri, edits)| {
+                DocumentChange::TextDocumentEdit(TextDocumentEdit {
+                    text_document: versioned_uri.into(),
+                    edits: edits
+                        .into_iter()
+                        .map(|(range, new_text)| {
+                            Edit::TextEdit(TextEdit {
+                                range: range.into(),
+                                new_text,
+                            })
+                        })
+                        .collect_vec(),
+                })
+            })
+            .collect_vec();
+
+        Ok(WorkspaceEdit {
+            changes: None,
+            document_changes: Some(changes),
+            change_annotations: None,
+        })
+    }
+}
+
+impl From<OptionalVersionedUri> for OptionalVersionedTextDocumentIdentifier {
+    fn from(value: OptionalVersionedUri) -> Self {
+        OptionalVersionedTextDocumentIdentifier {
+            text_document_identifier: TextDocumentIdentifier { uri: value.uri },
+            version: value.version,
+        }
     }
 }

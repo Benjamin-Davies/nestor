@@ -155,21 +155,15 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                 None
             }
             LEFT_BRACKET_KIND => {
-                match state {
-                    State::VarDef => {
-                        state = State::VarDefArraySize;
-                    }
-                    _ => {}
+                if let State::VarDef = state {
+                    state = State::VarDefArraySize;
                 }
 
                 None
             }
             RIGHT_BRACKET_KIND => {
-                match state {
-                    State::VarDefArraySize => {
-                        state = State::VarDef;
-                    }
-                    _ => {}
+                if let State::VarDefArraySize = state {
+                    state = State::VarDef;
                 }
 
                 None
@@ -205,11 +199,8 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                 None
             }
             FUNCTION_DECLARATOR_KIND => {
-                match state {
-                    State::FnDef { new_scope } => {
-                        state = State::FnDefName { new_scope };
-                    }
-                    _ => {}
+                if let State::FnDef { new_scope } = state {
+                    state = State::FnDefName { new_scope };
                 }
 
                 None
@@ -232,48 +223,48 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                 None
             }
             FIELD_IDENTIFIER_KIND => {
-                let symbol;
-                match state {
+                
+                let symbol = match state {
                     State::VarDef => {
-                        symbol = Symbol {
+                        Symbol {
                             node,
                             definition: true,
                             scope,
                             kind: SymbolKind::Field,
-                        };
+                        }
                     }
                     _ => {
-                        symbol = Symbol {
+                        Symbol {
                             node,
                             definition: false,
                             scope,
                             kind: SymbolKind::Field,
-                        };
+                        }
                     }
-                }
+                };
 
                 Some(symbol)
             }
             TYPE_IDENTIFIER_KIND => {
-                let symbol;
-                match state {
+                
+                let symbol = match state {
                     State::TypeDef => {
-                        symbol = Symbol {
+                        Symbol {
                             node,
                             definition: true,
                             scope,
                             kind: SymbolKind::Type,
-                        };
+                        }
                     }
                     _ => {
-                        symbol = Symbol {
+                        Symbol {
                             node,
                             definition: false,
                             scope,
                             kind: SymbolKind::Type,
-                        };
+                        }
                     }
-                }
+                };
 
                 Some(symbol)
             }

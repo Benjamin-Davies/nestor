@@ -7,6 +7,7 @@ use std::{
 use anyhow::Context;
 use bytes::Bytes;
 use crossbeam_channel::{Receiver, RecvError, RecvTimeoutError, Sender, unbounded};
+use indexmap::IndexSet;
 use itertools::Itertools;
 use url::Url;
 
@@ -30,6 +31,8 @@ pub struct LocalsStore {
 }
 
 pub struct Document {
+    version: i32,
+    analyzed_version: i32,
     source: TextBuffer,
     encoding: PositionEncoding,
     tree: tree_sitter::Tree,
@@ -64,8 +67,8 @@ impl LocalsStore {
         }
     }
 
-    pub fn load(&mut self, uri: Url, source: String) -> anyhow::Result<()> {
-        let document = Document::parse(source, self.encoding)?;
+    pub fn load(&mut self, uri: Url, version: i32, source: String) -> anyhow::Result<()> {
+        let document = Document::parse(version, source, self.encoding)?;
 
         let document = Arc::new(Mutex::new(document));
         self.documents.insert(uri.clone(), document.clone());
@@ -76,10 +79,10 @@ impl LocalsStore {
         Ok(())
     }
 
-    pub fn update(&mut self, uri: Url, changes: Vec<Change>) -> anyhow::Result<()> {
+    pub fn update(&mut self, uri: Url, version: i32, changes: Vec<Change>) -> anyhow::Result<()> {
         {
             let mut document = self.document(&uri)?;
-            document.update(changes)?;
+            document.update(version, changes)?;
         }
 
         self.background_queue_tx
@@ -108,10 +111,12 @@ impl LocalsStore {
 }
 
 impl Document {
-    fn parse(source: String, encoding: PositionEncoding) -> anyhow::Result<Self> {
+    fn parse(version: i32, source: String, encoding: PositionEncoding) -> anyhow::Result<Self> {
         let tree = parse(source.as_bytes(), None)?;
 
         Ok(Self {
+            version,
+            analyzed_version: i32::MIN,
             source: TextBuffer::from(source),
             encoding,
             tree,
@@ -120,7 +125,7 @@ impl Document {
         })
     }
 
-    fn update(&mut self, changes: Vec<Change>) -> anyhow::Result<()> {
+    fn update(&mut self, version: i32, changes: Vec<Change>) -> anyhow::Result<()> {
         let mut incremental_changes = Vec::new();
         let mut complete_change = None;
         for change in changes {
@@ -161,7 +166,13 @@ impl Document {
         let old_tree = use_old_tree.then_some(&self.tree);
         self.tree = parse(self.source.as_bytes(), old_tree)?;
 
+        self.version = version;
+
         Ok(())
+    }
+
+    pub fn version(&self) -> i32 {
+        self.version
     }
 
     pub fn to_bytes(&self) -> Bytes {
@@ -249,10 +260,8 @@ fn background_thread(actions: Receiver<BackgroundAction>) {
         // The time after which we will apply document updates, if no
         // more updates occur.
         let mut debounce_deadline = None;
-        // This could be a set type but it would be nice to preserve
-        // the order that updates are applied. Besides, there shouldn't
-        // be too many concurrent updates.
-        let mut updates = Vec::new();
+        // Documents that need updating.
+        let mut updates = IndexSet::new();
 
         loop {
             let action = match recv_deadline_maybe(&actions, debounce_deadline) {
@@ -273,15 +282,13 @@ fn background_thread(actions: Receiver<BackgroundAction>) {
                     documents.insert(uri, document);
                 }
                 BackgroundAction::Update { uri } => {
-                    if !updates.contains(&uri) {
-                        updates.push(uri);
-                    }
+                    updates.insert(uri);
 
                     debounce_deadline = Some(Instant::now() + UPDATE_DEBOUNCE);
                 }
                 BackgroundAction::Unload { uri } => {
                     documents.remove(&uri);
-                    updates.retain(|u| u != &uri);
+                    updates.shift_remove(&uri);
                 }
             }
         }
@@ -315,10 +322,11 @@ fn recv_deadline_maybe<T>(
 }
 
 fn analyze_document(document: &Mutex<Document>) -> anyhow::Result<()> {
-    let (source, tree, encoding) = {
+    let (version, source, tree, encoding) = {
         let document = document.lock().expect("failed to lock document");
 
         (
+            document.version,
             // Ropes are cheap to copy.
             document.source.to_bytes_str(),
             // Trees are cheap to copy.
@@ -331,6 +339,7 @@ fn analyze_document(document: &Mutex<Document>) -> anyhow::Result<()> {
 
     {
         let mut document = document.lock().expect("failed to lock document");
+        document.analyzed_version = version;
         document.locals = locals;
     }
 

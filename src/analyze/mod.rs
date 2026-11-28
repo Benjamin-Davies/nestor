@@ -32,7 +32,7 @@ pub fn parse(source: &[u8], old_tree: Option<&Tree>) -> anyhow::Result<Tree> {
 
 fn with_parser<T>(f: impl FnOnce(&mut Parser) -> T) -> T {
     thread_local! {
-        static PARSER: OnceCell<RefCell<Parser>> = OnceCell::new();
+        static PARSER: OnceCell<RefCell<Parser>> = const { OnceCell::new() };
     }
 
     PARSER.with(|once_cell| {

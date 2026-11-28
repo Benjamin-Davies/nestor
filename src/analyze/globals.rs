@@ -17,7 +17,7 @@ pub struct Globals {
     pub definitions: Vec<Ident>,
 }
 
-pub fn analyze<'a>(node: Node, source: Bytes, encoding: PositionEncoding) -> Globals {
+pub fn analyze(node: Node, source: Bytes, encoding: PositionEncoding) -> Globals {
     let mut globals = Globals::default();
 
     for symbol in walk_symbols(node) {

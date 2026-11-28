@@ -1,4 +1,5 @@
 use anyhow::Context;
+use indexmap::IndexMap;
 use itertools::Itertools;
 use url::Url;
 
@@ -15,8 +16,14 @@ pub struct Workspace {
     globals_store: GlobalsStore,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct OptionalVersionedUri {
+    pub uri: Url,
+    pub version: Option<i32>,
+}
+
 impl Workspace {
-    pub fn new<'a>(encoding: PositionEncoding, folders: impl IntoIterator<Item = Url>) -> Self {
+    pub fn new(encoding: PositionEncoding, folders: impl IntoIterator<Item = Url>) -> Self {
         let locals_store = LocalsStore::new(encoding);
 
         let mut globals_store = GlobalsStore::new(encoding);
@@ -37,20 +44,25 @@ impl Workspace {
         self.globals_store.remove_workspace_folder(uri);
     }
 
-    pub fn open_document(&mut self, uri: Url, source: String) -> anyhow::Result<()> {
+    pub fn open_document(&mut self, uri: Url, version: i32, source: String) -> anyhow::Result<()> {
         tracing::info!("Opened {uri}");
 
         self.globals_store.seed(&uri)?;
 
-        self.locals_store.load(uri, source)?;
+        self.locals_store.load(uri, version, source)?;
 
         Ok(())
     }
 
-    pub fn change_document(&mut self, uri: Url, changes: Vec<Change>) -> anyhow::Result<()> {
-        tracing::info!("Changed {uri}");
+    pub fn change_document(
+        &mut self,
+        uri: Url,
+        version: i32,
+        changes: Vec<Change>,
+    ) -> anyhow::Result<()> {
+        tracing::info!("Changed {uri} ({version})");
 
-        self.locals_store.update(uri, changes)?;
+        self.locals_store.update(uri, version, changes)?;
 
         Ok(())
     }
@@ -84,9 +96,7 @@ impl Workspace {
         tracing::info!("Go to definition {uri} {position}");
 
         let document = self.locals_store.document(uri)?;
-        let ident = document
-            .ident_at(position.into())
-            .context("No ident at cursor")?;
+        let ident = document.ident_at(position).context("No ident at cursor")?;
 
         let definitions = document.find_definitions(&ident);
         let locations = definitions
@@ -111,18 +121,24 @@ impl Workspace {
         &self,
         uri: &Url,
         position: Position,
-    ) -> anyhow::Result<Vec<(Url, PositionRange)>> {
+    ) -> anyhow::Result<Vec<(OptionalVersionedUri, PositionRange)>> {
         tracing::info!("Find references {uri} {position}");
 
         let document = self.locals_store.document(uri)?;
-        let ident = document
-            .ident_at(position.into())
-            .context("No ident at cursor")?;
+        let ident = document.ident_at(position).context("No ident at cursor")?;
 
         let (references, is_local) = document.find_references(&ident);
         let mut locations = references
             .into_iter()
-            .map(|range| (uri.clone(), range))
+            .map(|range| {
+                (
+                    OptionalVersionedUri {
+                        uri: uri.clone(),
+                        version: Some(document.version()),
+                    },
+                    range,
+                )
+            })
             .collect_vec();
 
         if is_local {
@@ -134,7 +150,15 @@ impl Workspace {
             global_references
                 .into_iter()
                 .filter(|s| &s.uri != uri)
-                .map(|s| (s.uri, s.range)),
+                .map(|s| {
+                    (
+                        OptionalVersionedUri {
+                            uri: s.uri,
+                            version: None,
+                        },
+                        s.range,
+                    )
+                }),
         );
 
         Ok(locations)
@@ -156,7 +180,7 @@ impl Workspace {
                 md.push_rule();
             }
 
-            if let Some(document) = self.locals_store.document(&uri).ok() {
+            if let Ok(document) = self.locals_store.document(&uri) {
                 let hover = document.hover(range);
                 md.append(hover);
             } else {
@@ -171,9 +195,7 @@ impl Workspace {
 
         // Must come after all other document uses to avoid a deadlock.
         let document = self.locals_store.document(uri)?;
-        let ident = document
-            .ident_at(position.into())
-            .context("No ident at cursor")?;
+        let ident = document.ident_at(position).context("No ident at cursor")?;
 
         if md.is_empty() {
             md.build_paragraph()
@@ -216,5 +238,37 @@ impl Workspace {
             .chain(keyword_completions);
 
         Ok(completions)
+    }
+
+    pub fn prepare_rename(
+        &self,
+        uri: Url,
+        position: Position,
+    ) -> anyhow::Result<Option<PositionRange>> {
+        tracing::info!("Prepare rename {uri} {position}");
+
+        let document = self.locals_store.document(&uri)?;
+        let range = document.ident_at(position).map(|i| i.range);
+
+        Ok(range)
+    }
+
+    pub fn rename(
+        &self,
+        uri: Url,
+        position: Position,
+        new_name: String,
+    ) -> anyhow::Result<IndexMap<OptionalVersionedUri, Vec<(PositionRange, String)>>> {
+        tracing::info!("Rename {uri} {position} to {new_name:?}");
+
+        let references = self.find_references(&uri, position)?;
+
+        let mut edits = IndexMap::new();
+        for (versioned_uri, range) in references {
+            let ranges = edits.entry(versioned_uri).or_insert(Vec::new());
+            ranges.push((range, new_name.clone()));
+        }
+
+        Ok(edits)
     }
 }
