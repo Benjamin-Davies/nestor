@@ -218,52 +218,43 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                 None
             }
             PREPROC_PARAMS_KIND => {
-                state = State::Start;
+                stack.push((State::Start, scope, depth));
+                state = State::VarDef;
 
                 None
             }
             FIELD_IDENTIFIER_KIND => {
-                
                 let symbol = match state {
-                    State::VarDef => {
-                        Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::Field,
-                        }
-                    }
-                    _ => {
-                        Symbol {
-                            node,
-                            definition: false,
-                            scope,
-                            kind: SymbolKind::Field,
-                        }
-                    }
+                    State::VarDef => Symbol {
+                        node,
+                        definition: true,
+                        scope,
+                        kind: SymbolKind::Field,
+                    },
+                    _ => Symbol {
+                        node,
+                        definition: false,
+                        scope,
+                        kind: SymbolKind::Field,
+                    },
                 };
 
                 Some(symbol)
             }
             TYPE_IDENTIFIER_KIND => {
-                
                 let symbol = match state {
-                    State::TypeDef => {
-                        Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::Type,
-                        }
-                    }
-                    _ => {
-                        Symbol {
-                            node,
-                            definition: false,
-                            scope,
-                            kind: SymbolKind::Type,
-                        }
-                    }
+                    State::TypeDef => Symbol {
+                        node,
+                        definition: true,
+                        scope,
+                        kind: SymbolKind::Type,
+                    },
+                    _ => Symbol {
+                        node,
+                        definition: false,
+                        scope,
+                        kind: SymbolKind::Type,
+                    },
                 };
 
                 Some(symbol)

@@ -982,6 +982,13 @@ Locals {
                 kind: FunctionMacro,
             },
         ],
+        b"MSG": [
+            Definition {
+                name: 168:28-168:31,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+        ],
         b"SHARED_LOCK_TRACE": [
             Definition {
                 name: 168:8-168:25,
@@ -1008,6 +1015,13 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"TAB": [
+            Definition {
+                name: 168:32-168:35,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+        ],
         b"TRACE": [
             Definition {
                 name: 40:9-40:14,
@@ -1018,6 +1032,67 @@ Locals {
                 name: 42:9-42:14,
                 scope: 1:0-222:0,
                 kind: FunctionMacro,
+            },
+        ],
+        b"TYPE": [
+            Definition {
+                name: 168:36-168:40,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+        ],
+        b"X": [
+            Definition {
+                name: 40:15-40:16,
+                scope: 40:0-41:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 42:15-42:16,
+                scope: 42:0-43:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 54:24-54:25,
+                scope: 54:0-55:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 168:26-168:27,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+        ],
+        b"a": [
+            Definition {
+                name: 117:36-117:37,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:34-118:35,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 119:40-119:41,
+                scope: 119:2-120:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 120:44-120:45,
+                scope: 120:2-121:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:34-121:35,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 122:27-122:28,
+                scope: 122:2-123:0,
+                kind: Variable,
             },
         ],
         b"aa": [
@@ -1055,6 +1130,45 @@ Locals {
                 kind: Field,
             },
         ],
+        b"b": [
+            Definition {
+                name: 117:38-117:39,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:36-118:37,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:36-121:37,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 122:30-122:31,
+                scope: 122:2-123:0,
+                kind: Variable,
+            },
+        ],
+        b"c": [
+            Definition {
+                name: 117:40-117:41,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:38-118:39,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:38-121:39,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+        ],
         b"clearAllSharedCacheTableLocks": [
             Definition {
                 name: 119:10-119:39,
@@ -1067,6 +1181,13 @@ Locals {
                 name: 146:4-146:20,
                 scope: 1:0-222:0,
                 kind: Function,
+            },
+        ],
+        b"d": [
+            Definition {
+                name: 121:40-121:41,
+                scope: 121:2-122:0,
+                kind: Variable,
             },
         ],
         b"downgradeAllSharedCacheTableLocks": [
@@ -1087,6 +1208,18 @@ Locals {
             Definition {
                 name: 99:36-99:42,
                 scope: 99:0-102:1,
+                kind: Variable,
+            },
+        ],
+        b"expr": [
+            Definition {
+                name: 70:20-70:24,
+                scope: 70:0-71:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 72:20-72:24,
+                scope: 72:0-73:0,
                 kind: Variable,
             },
         ],
@@ -1169,6 +1302,18 @@ Locals {
             Definition {
                 name: 184:10-184:15,
                 scope: 178:0-200:1,
+                kind: Variable,
+            },
+        ],
+        b"pMemPage": [
+            Definition {
+                name: 159:29-159:37,
+                scope: 159:0-160:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 161:29-161:37,
+                scope: 161:0-162:0,
                 kind: Variable,
             },
         ],

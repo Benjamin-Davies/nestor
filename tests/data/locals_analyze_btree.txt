@@ -72566,6 +72566,18 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"I": [
+            Definition {
+                name: 1176:19-1176:20,
+                scope: 1176:0-1178:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1178:26-1178:27,
+                scope: 1178:0-1180:0,
+                kind: Variable,
+            },
+        ],
         b"IfNotOmitAV": [
             Definition {
                 name: 70:8-70:19,
@@ -72593,6 +72605,18 @@ Locals {
                 name: 4779:9-4779:16,
                 scope: 4775:0-4787:1,
                 kind: Type,
+            },
+        ],
+        b"MSG": [
+            Definition {
+                name: 168:28-168:31,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 202:28-202:31,
+                scope: 202:0-203:0,
+                kind: Variable,
             },
         ],
         b"N": [
@@ -72629,6 +72653,18 @@ Locals {
                 name: 7524:8-7524:10,
                 scope: 1:0-11601:0,
                 kind: Macro,
+            },
+        ],
+        b"P": [
+            Definition {
+                name: 1176:17-1176:18,
+                scope: 1176:0-1178:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1178:24-1178:25,
+                scope: 1178:0-1180:0,
+                kind: Variable,
             },
         ],
         b"SHARED_LOCK_TRACE": [
@@ -72669,6 +72705,18 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"TAB": [
+            Definition {
+                name: 168:32-168:35,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 202:32-202:35,
+                scope: 202:0-203:0,
+                kind: Variable,
+            },
+        ],
         b"TRACE": [
             Definition {
                 name: 40:9-40:14,
@@ -72679,6 +72727,18 @@ Locals {
                 name: 42:9-42:14,
                 scope: 1:0-11601:0,
                 kind: FunctionMacro,
+            },
+        ],
+        b"TYPE": [
+            Definition {
+                name: 168:36-168:40,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 202:36-202:40,
+                scope: 202:0-203:0,
+                kind: Variable,
             },
         ],
         b"VVA_ONLY": [
@@ -72698,7 +72758,64 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"X": [
+            Definition {
+                name: 40:15-40:16,
+                scope: 40:0-41:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 42:15-42:16,
+                scope: 42:0-43:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 54:24-54:25,
+                scope: 54:0-55:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 168:26-168:27,
+                scope: 168:0-169:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 202:26-202:27,
+                scope: 202:0-203:0,
+                kind: Variable,
+            },
+        ],
         b"a": [
+            Definition {
+                name: 117:36-117:37,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:34-118:35,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 119:40-119:41,
+                scope: 119:2-120:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 120:44-120:45,
+                scope: 120:2-121:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:34-121:35,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 122:27-122:28,
+                scope: 122:2-123:0,
+                kind: Variable,
+            },
             Definition {
                 name: 4880:37-4880:38,
                 scope: 4880:2-4887:3,
@@ -73074,6 +73191,26 @@ Locals {
             },
         ],
         b"b": [
+            Definition {
+                name: 117:38-117:39,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:36-118:37,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:36-121:37,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 122:30-122:31,
+                scope: 122:2-123:0,
+                kind: Variable,
+            },
             Definition {
                 name: 3188:6-3188:7,
                 scope: 3187:0-3200:1,
@@ -73468,6 +73605,21 @@ Locals {
         ],
         b"c": [
             Definition {
+                name: 117:40-117:41,
+                scope: 117:2-118:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 118:38-118:39,
+                scope: 118:2-119:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 121:38-121:39,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 5880:23-5880:24,
                 scope: 5813:0-5954:1,
                 kind: Variable,
@@ -73780,6 +73932,11 @@ Locals {
             },
         ],
         b"d": [
+            Definition {
+                name: 121:40-121:41,
+                scope: 121:2-122:0,
+                kind: Variable,
+            },
             Definition {
                 name: 8624:8-8624:9,
                 scope: 8250:0-9032:1,
@@ -74126,6 +74283,18 @@ Locals {
             Definition {
                 name: 10732:6-10732:14,
                 scope: 10725:0-10789:1,
+                kind: Variable,
+            },
+        ],
+        b"expr": [
+            Definition {
+                name: 70:20-70:24,
+                scope: 70:0-71:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 72:20-72:24,
+                scope: 72:0-73:0,
                 kind: Variable,
             },
         ],
@@ -76670,6 +76839,11 @@ Locals {
                 kind: Variable,
             },
             Definition {
+                name: 932:30-932:31,
+                scope: 932:0-936:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 2377:33-2377:34,
                 scope: 2377:0-2380:1,
                 kind: Variable,
@@ -77202,6 +77376,11 @@ Locals {
                 kind: Variable,
             },
             Definition {
+                name: 3272:28-3272:31,
+                scope: 3272:0-3273:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 3288:31-3288:34,
                 scope: 3288:0-3465:1,
                 kind: Variable,
@@ -77612,6 +77791,11 @@ Locals {
                 kind: Variable,
             },
             Definition {
+                name: 7058:36-7058:41,
+                scope: 7058:0-7065:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 7081:17-7081:22,
                 scope: 7079:0-7262:1,
                 kind: Variable,
@@ -77777,6 +77961,11 @@ Locals {
             },
         ],
         b"pCur": [
+            Definition {
+                name: 573:32-573:36,
+                scope: 573:0-574:0,
+                kind: Variable,
+            },
             Definition {
                 name: 700:49-700:53,
                 scope: 700:0-709:1,
@@ -78503,6 +78692,16 @@ Locals {
         ],
         b"pMemPage": [
             Definition {
+                name: 159:29-159:37,
+                scope: 159:0-160:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 161:29-161:37,
+                scope: 161:0-162:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 6841:45-6841:53,
                 scope: 6841:0-6974:1,
                 kind: Variable,
@@ -78854,6 +79053,11 @@ Locals {
             Definition {
                 name: 6985:11-6985:16,
                 scope: 6984:0-7050:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 7058:29-7058:34,
+                scope: 7058:0-7065:0,
                 kind: Variable,
             },
             Definition {
@@ -80033,6 +80237,16 @@ Locals {
                 kind: Variable,
             },
             Definition {
+                name: 1161:28-1161:30,
+                scope: 1161:2-1162:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1163:36-1163:38,
+                scope: 1163:2-1164:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 1833:6-1833:8,
                 scope: 1829:0-1913:1,
                 kind: Variable,
@@ -80250,6 +80464,11 @@ Locals {
             Definition {
                 name: 6991:6-6991:8,
                 scope: 6984:0-7050:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 7058:25-7058:27,
+                scope: 7058:0-7065:0,
                 kind: Variable,
             },
             Definition {
@@ -80527,10 +80746,22 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"sInfo": [
+            Definition {
+                name: 7058:43-7058:48,
+                scope: 7058:0-7065:0,
+                kind: Variable,
+            },
+        ],
         b"safety_level": [
             Definition {
                 name: 3256:49-3256:61,
                 scope: 3256:0-3270:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 3272:32-3272:44,
+                scope: 3272:0-3273:0,
                 kind: Variable,
             },
         ],
@@ -81582,8 +81813,23 @@ Locals {
         ],
         b"w": [
             Definition {
+                name: 623:36-623:37,
+                scope: 623:2-624:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 1011:11-1011:12,
                 scope: 1005:0-1023:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 1161:20-1161:21,
+                scope: 1161:2-1162:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1162:20-1162:21,
+                scope: 1162:2-1163:0,
                 kind: Variable,
             },
         ],
@@ -81637,8 +81883,28 @@ Locals {
         ],
         b"x": [
             Definition {
+                name: 623:38-623:39,
+                scope: 623:2-624:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 1030:58-1030:59,
                 scope: 1030:0-1033:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 1161:22-1161:23,
+                scope: 1161:2-1162:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1162:22-1162:23,
+                scope: 1162:2-1163:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1163:27-1163:28,
+                scope: 1163:2-1164:0,
                 kind: Variable,
             },
             Definition {
@@ -81659,6 +81925,21 @@ Locals {
             Definition {
                 name: 3081:6-3081:7,
                 scope: 3079:0-3110:1,
+                kind: Variable,
+            },
+            Definition {
+                name: 4290:25-4290:26,
+                scope: 4290:0-4291:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 4895:25-4895:26,
+                scope: 4895:2-4896:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 5510:28-5510:29,
+                scope: 5510:0-5511:0,
                 kind: Variable,
             },
             Definition {
@@ -81703,7 +81984,59 @@ Locals {
                 kind: Variable,
             },
         ],
+        b"y": [
+            Definition {
+                name: 623:40-623:41,
+                scope: 623:2-624:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1161:24-1161:25,
+                scope: 1161:2-1162:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1162:24-1162:25,
+                scope: 1162:2-1163:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1163:30-1163:31,
+                scope: 1163:2-1164:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 5510:30-5510:31,
+                scope: 5510:0-5511:0,
+                kind: Variable,
+            },
+        ],
         b"z": [
+            Definition {
+                name: 623:42-623:43,
+                scope: 623:2-624:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1161:26-1161:27,
+                scope: 1161:2-1162:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1162:26-1162:27,
+                scope: 1162:2-1163:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 1163:33-1163:34,
+                scope: 1163:2-1164:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 5510:32-5510:33,
+                scope: 5510:0-5511:0,
+                kind: Variable,
+            },
             Definition {
                 name: 8126:10-8126:11,
                 scope: 8115:0-8148:1,
