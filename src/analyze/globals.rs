@@ -1,7 +1,7 @@
 //! Extract symbols that could be used from other files.
 
 use bytes::Bytes;
-use tree_sitter::Node;
+use tree_sitter::Tree;
 
 use crate::{
     analyze::{
@@ -17,10 +17,10 @@ pub struct Globals {
     pub definitions: Vec<Ident>,
 }
 
-pub fn analyze(node: Node, source: Bytes, encoding: PositionEncoding) -> Globals {
+pub fn analyze(tree: Tree, source: Bytes, encoding: PositionEncoding) -> Globals {
     let mut globals = Globals::default();
 
-    for symbol in walk_symbols(node) {
+    walk_symbols(tree, source.clone(), |symbol, _is_root_tree| {
         let ident = Ident::from_node(symbol.node, &source, encoding).with_kind(symbol.kind);
 
         if symbol.definition && symbol.scope == Scope::Global {
@@ -28,7 +28,7 @@ pub fn analyze(node: Node, source: Bytes, encoding: PositionEncoding) -> Globals
         }
 
         globals.symbols.push(ident);
-    }
+    });
 
     globals
 }

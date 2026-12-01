@@ -1,9 +1,13 @@
+use bytes::Bytes;
+use either::Either;
+
 use crate::analyze::{
     DECLARATION_KIND, ENUM_SPECIFIER_KIND, ENUMERATOR_KIND, EQUALS_KIND, FIELD_DECLARATION_KIND,
     FIELD_IDENTIFIER_KIND, FUNCTION_DECLARATOR_KIND, FUNCTION_DEFINITION_KIND, IDENTIFIER_KIND,
-    LEFT_BRACKET_KIND, PARAMETER_DECLARATION_KIND, PREPROC_DEF_KIND, PREPROC_FUNCTION_DEF_KIND,
-    PREPROC_PARAMS_KIND, RIGHT_BRACKET_KIND, STATIC_KEYWORD_KIND, STRUCT_SPECIFIER_KIND,
-    TYPE_DEFINITION_KIND, TYPE_IDENTIFIER_KIND, UNION_SPECIFIER_KIND, types::SymbolKind,
+    LEFT_BRACKET_KIND, PARAMETER_DECLARATION_KIND, PREPROC_ARG_KIND, PREPROC_DEF_KIND,
+    PREPROC_FUNCTION_DEF_KIND, PREPROC_PARAMS_KIND, RIGHT_BRACKET_KIND, STATIC_KEYWORD_KIND,
+    STRUCT_SPECIFIER_KIND, TYPE_DEFINITION_KIND, TYPE_IDENTIFIER_KIND, UNION_SPECIFIER_KIND, parse,
+    types::SymbolKind,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,7 +66,9 @@ fn walk_preorder<'a>(
     })
 }
 
-pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Symbol<'a>> {
+fn walk_tree<'a>(
+    node: tree_sitter::Node<'a>,
+) -> impl Iterator<Item = Either<Symbol<'a>, tree_sitter::Range>> {
     let mut state = State::Start;
     let mut scope = Scope::Global;
     let mut stack = Vec::<(State, Scope, usize)>::new();
@@ -145,7 +151,12 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                     }
                 }
 
-                Some(symbol)
+                Some(Either::Left(symbol))
+            }
+            PREPROC_ARG_KIND => {
+                let range = node.range();
+
+                Some(Either::Right(range))
             }
             STATIC_KEYWORD_KIND => {
                 if scope == Scope::Global {
@@ -239,7 +250,7 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                     },
                 };
 
-                Some(symbol)
+                Some(Either::Left(symbol))
             }
             TYPE_IDENTIFIER_KIND => {
                 let symbol = match state {
@@ -257,7 +268,7 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
                     },
                 };
 
-                Some(symbol)
+                Some(Either::Left(symbol))
             }
             TYPE_DEFINITION_KIND
             | ENUM_SPECIFIER_KIND
@@ -275,4 +286,37 @@ pub fn walk_symbols<'a>(node: tree_sitter::Node<'a>) -> impl Iterator<Item = Sym
 
 fn range_contains(lhs: &tree_sitter::Range, rhs: &tree_sitter::Range) -> bool {
     lhs.start_byte <= rhs.start_byte && rhs.end_byte <= lhs.end_byte
+}
+
+pub fn walk_symbols(
+    tree: tree_sitter::Tree,
+    source: Bytes,
+    mut func: impl FnMut(Symbol, bool) -> (),
+) {
+    let mut stack = vec![(tree, 0, tree_sitter::Point::default())];
+
+    while let Some((tree, offset_bytes, offset_point)) = stack.pop() {
+        let is_root_tree = offset_bytes == 0;
+        for result in walk_tree(tree.root_node_with_offset(offset_bytes, offset_point)) {
+            match result {
+                Either::Left(symbol) => {
+                    func(symbol, is_root_tree);
+                }
+                Either::Right(range) => {
+                    if range.start_byte >= range.end_byte {
+                        continue;
+                    }
+                    let inner_source = &source[range.start_byte..range.end_byte];
+                    match parse(&inner_source, None) {
+                        Ok(inner_tree) => {
+                            stack.push((inner_tree, range.start_byte, range.start_point));
+                        }
+                        Err(err) => {
+                            tracing::info!("Error parsing macro contents: {err}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

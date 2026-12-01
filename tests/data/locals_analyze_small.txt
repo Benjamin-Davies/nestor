@@ -82,6 +82,20 @@ Locals {
                 class: Type,
             },
         ],
+        b"GCC": [
+            Symbol {
+                name: 23:9-23:12,
+                class: Type,
+            },
+            Symbol {
+                name: 24:9-24:12,
+                class: Type,
+            },
+            Symbol {
+                name: 25:9-25:12,
+                class: Type,
+            },
+        ],
         b"IfNotOmitAV": [
             Symbol {
                 name: 70:8-70:19,
@@ -160,6 +174,12 @@ Locals {
                 class: Other,
             },
         ],
+        b"SQLITE_CORRUPT_PGNO": [
+            Symbol {
+                name: 161:39-161:58,
+                class: Other,
+            },
+        ],
         b"SQLITE_DEBUG": [
             Symbol {
                 name: 125:7-125:19,
@@ -179,6 +199,14 @@ Locals {
         b"SQLITE_OK": [
             Symbol {
                 name: 101:9-101:18,
+                class: Other,
+            },
+            Symbol {
+                name: 117:43-117:52,
+                class: Other,
+            },
+            Symbol {
+                name: 118:41-118:50,
                 class: Other,
             },
         ],
@@ -250,11 +278,19 @@ Locals {
                 class: Other,
             },
             Symbol {
+                name: 40:48-40:49,
+                class: Other,
+            },
+            Symbol {
                 name: 42:15-42:16,
                 class: Other,
             },
             Symbol {
                 name: 54:24-54:25,
+                class: Other,
+            },
+            Symbol {
+                name: 54:46-54:47,
                 class: Other,
             },
             Symbol {
@@ -269,6 +305,12 @@ Locals {
             },
             Symbol {
                 name: 22:25-22:33,
+                class: Other,
+            },
+        ],
+        b"__LINE__": [
+            Symbol {
+                name: 159:56-159:64,
                 class: Other,
             },
         ],
@@ -389,10 +431,28 @@ Locals {
                 name: 146:4-146:20,
                 class: Other,
             },
+            Symbol {
+                name: 159:39-159:55,
+                class: Other,
+            },
         ],
         b"d": [
             Symbol {
                 name: 121:40-121:41,
+                class: Other,
+            },
+        ],
+        b"diagnostic": [
+            Symbol {
+                name: 23:13-23:23,
+                class: Other,
+            },
+            Symbol {
+                name: 24:13-24:23,
+                class: Other,
+            },
+            Symbol {
+                name: 25:13-25:23,
                 class: Other,
             },
         ],
@@ -438,13 +498,27 @@ Locals {
                 class: Other,
             },
             Symbol {
+                name: 70:27-70:31,
+                class: Other,
+            },
+            Symbol {
                 name: 72:20-72:24,
                 class: Other,
             },
         ],
         b"fflush": [
             Symbol {
+                name: 40:50-40:56,
+                class: Other,
+            },
+            Symbol {
                 name: 199:2-199:8,
+                class: Other,
+            },
+        ],
+        b"get2byte": [
+            Symbol {
+                name: 54:37-54:45,
                 class: Other,
             },
         ],
@@ -488,6 +562,16 @@ Locals {
             Symbol {
                 name: 195:29-195:35,
                 class: Field,
+            },
+        ],
+        b"ignored": [
+            Symbol {
+                name: 24:24-24:31,
+                class: Other,
+            },
+            Symbol {
+                name: 25:24-25:31,
+                class: Other,
             },
         ],
         b"ixNx": [
@@ -666,7 +750,15 @@ Locals {
                 class: Other,
             },
             Symbol {
+                name: 159:66-159:74,
+                class: Other,
+            },
+            Symbol {
                 name: 161:29-161:37,
+                class: Other,
+            },
+            Symbol {
+                name: 161:59-161:67,
                 class: Other,
             },
         ],
@@ -705,8 +797,16 @@ Locals {
                 name: 150:16-150:20,
                 class: Field,
             },
+            Symbol {
+                name: 161:69-161:73,
+                class: Field,
+            },
         ],
         b"printf": [
+            Symbol {
+                name: 40:41-40:47,
+                class: Type,
+            },
             Symbol {
                 name: 186:4-186:10,
                 class: Other,
@@ -725,6 +825,12 @@ Locals {
             },
             Symbol {
                 name: 198:2-198:8,
+                class: Other,
+            },
+        ],
+        b"push": [
+            Symbol {
+                name: 23:24-23:28,
                 class: Other,
             },
         ],
@@ -767,6 +873,10 @@ Locals {
         b"sqlite3BtreeTrace": [
             Symbol {
                 name: 39:4-39:21,
+                class: Other,
+            },
+            Symbol {
+                name: 40:22-40:39,
                 class: Other,
             },
         ],
@@ -829,6 +939,10 @@ Locals {
             },
         ],
         b"stdout": [
+            Symbol {
+                name: 40:57-40:63,
+                class: Other,
+            },
             Symbol {
                 name: 199:9-199:15,
                 class: Other,
@@ -1048,6 +1162,11 @@ Locals {
                 kind: Variable,
             },
             Definition {
+                name: 40:48-40:49,
+                scope: 1:0-222:0,
+                kind: Variable,
+            },
+            Definition {
                 name: 42:15-42:16,
                 scope: 42:0-43:0,
                 kind: Variable,
@@ -1187,6 +1306,18 @@ Locals {
             Definition {
                 name: 121:40-121:41,
                 scope: 121:2-122:0,
+                kind: Variable,
+            },
+        ],
+        b"diagnostic": [
+            Definition {
+                name: 24:13-24:23,
+                scope: 1:0-222:0,
+                kind: Variable,
+            },
+            Definition {
+                name: 25:13-25:23,
+                scope: 1:0-222:0,
                 kind: Variable,
             },
         ],
@@ -1393,4 +1524,181 @@ Locals {
             },
         ],
     },
+    non_root_symbols: [
+        (
+            Symbol {
+                name: 23:9-23:12,
+                class: Type,
+            },
+            b"GCC",
+        ),
+        (
+            Symbol {
+                name: 23:13-23:23,
+                class: Other,
+            },
+            b"diagnostic",
+        ),
+        (
+            Symbol {
+                name: 23:24-23:28,
+                class: Other,
+            },
+            b"push",
+        ),
+        (
+            Symbol {
+                name: 24:9-24:12,
+                class: Type,
+            },
+            b"GCC",
+        ),
+        (
+            Symbol {
+                name: 24:13-24:23,
+                class: Other,
+            },
+            b"diagnostic",
+        ),
+        (
+            Symbol {
+                name: 24:24-24:31,
+                class: Other,
+            },
+            b"ignored",
+        ),
+        (
+            Symbol {
+                name: 25:9-25:12,
+                class: Type,
+            },
+            b"GCC",
+        ),
+        (
+            Symbol {
+                name: 25:13-25:23,
+                class: Other,
+            },
+            b"diagnostic",
+        ),
+        (
+            Symbol {
+                name: 25:24-25:31,
+                class: Other,
+            },
+            b"ignored",
+        ),
+        (
+            Symbol {
+                name: 40:22-40:39,
+                class: Other,
+            },
+            b"sqlite3BtreeTrace",
+        ),
+        (
+            Symbol {
+                name: 40:41-40:47,
+                class: Type,
+            },
+            b"printf",
+        ),
+        (
+            Symbol {
+                name: 40:48-40:49,
+                class: Other,
+            },
+            b"X",
+        ),
+        (
+            Symbol {
+                name: 40:50-40:56,
+                class: Other,
+            },
+            b"fflush",
+        ),
+        (
+            Symbol {
+                name: 40:57-40:63,
+                class: Other,
+            },
+            b"stdout",
+        ),
+        (
+            Symbol {
+                name: 54:37-54:45,
+                class: Other,
+            },
+            b"get2byte",
+        ),
+        (
+            Symbol {
+                name: 54:46-54:47,
+                class: Other,
+            },
+            b"X",
+        ),
+        (
+            Symbol {
+                name: 70:27-70:31,
+                class: Other,
+            },
+            b"expr",
+        ),
+        (
+            Symbol {
+                name: 117:43-117:52,
+                class: Other,
+            },
+            b"SQLITE_OK",
+        ),
+        (
+            Symbol {
+                name: 118:41-118:50,
+                class: Other,
+            },
+            b"SQLITE_OK",
+        ),
+        (
+            Symbol {
+                name: 159:39-159:55,
+                class: Other,
+            },
+            b"corruptPageError",
+        ),
+        (
+            Symbol {
+                name: 159:56-159:64,
+                class: Other,
+            },
+            b"__LINE__",
+        ),
+        (
+            Symbol {
+                name: 159:66-159:74,
+                class: Other,
+            },
+            b"pMemPage",
+        ),
+        (
+            Symbol {
+                name: 161:39-161:58,
+                class: Other,
+            },
+            b"SQLITE_CORRUPT_PGNO",
+        ),
+        (
+            Symbol {
+                name: 161:59-161:67,
+                class: Other,
+            },
+            b"pMemPage",
+        ),
+        (
+            Symbol {
+                name: 161:69-161:73,
+                class: Field,
+            },
+            b"pgno",
+        ),
+    ],
 }

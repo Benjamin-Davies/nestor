@@ -44,6 +44,7 @@ macro_rules! kinds {
 kinds! {
     identifier = 1;
     "," (comma) = 7;
+    preproc_arg = 18;
     ";" (semicolon) = 42;
     "[" (left_bracket) = 70;
     "static" (static_keyword) = 71;

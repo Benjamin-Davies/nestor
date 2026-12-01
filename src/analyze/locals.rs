@@ -16,6 +16,8 @@ use crate::{
 pub struct Locals {
     pub symbols: BTreeMap<Bytes, Vec<Symbol>>,
     pub definitions: BTreeMap<Bytes, Vec<Definition>>,
+    /// Used to lookup idents inside of #define bodies. Sorted by position.
+    pub non_root_symbols: Vec<(Symbol, Bytes)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,9 +33,9 @@ pub struct Definition {
     pub kind: SymbolKind,
 }
 
-pub fn analyze(node: tree_sitter::Node, source: &BytesStr, encoding: PositionEncoding) -> Locals {
+pub fn analyze(tree: tree_sitter::Tree, source: &BytesStr, encoding: PositionEncoding) -> Locals {
     let mut locals = Locals::default();
-    collect_symbols(node, source, encoding, &mut locals);
+    collect_symbols(tree, source, encoding, &mut locals);
 
     locals
 }
@@ -52,14 +54,14 @@ impl Locals {
 }
 
 fn collect_symbols(
-    root: tree_sitter::Node,
+    tree: tree_sitter::Tree,
     source: &BytesStr,
     encoding: PositionEncoding,
     locals: &mut Locals,
 ) {
-    let root_range = PositionRange::from_ts(root.range(), source, encoding);
+    let root_range = PositionRange::from_ts(tree.root_node().range(), source, encoding);
 
-    for symbol in walk_symbols(root) {
+    walk_symbols(tree, source.clone().into_bytes(), |symbol, is_root_tree| {
         let name_range = PositionRange::from_ts(symbol.node.range(), source, encoding);
         let name = source.slice(symbol.node.byte_range()).into_bytes();
 
@@ -81,9 +83,21 @@ fn collect_symbols(
                 });
         }
 
-        locals.symbols.entry(name).or_default().push(Symbol {
+        let new_symbol = Symbol {
             name: name_range,
             class: symbol.kind.class(),
-        });
+        };
+        if !is_root_tree {
+            locals.non_root_symbols.push((new_symbol, name.clone()));
+        }
+        locals.symbols.entry(name).or_default().push(new_symbol);
+    });
+
+    for defs in locals.definitions.values_mut() {
+        defs.sort_by_key(|d| d.name);
     }
+    for symbols in locals.symbols.values_mut() {
+        symbols.sort_by_key(|s| s.name);
+    }
+    locals.non_root_symbols.sort_by_key(|(s, _)| s.name);
 }

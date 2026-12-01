@@ -13,7 +13,7 @@ use url::Url;
 
 use crate::{
     analyze::{
-        FIELD_IDENTIFIER_KIND, IDENTIFIER_KIND, TYPE_IDENTIFIER_KIND,
+        FIELD_IDENTIFIER_KIND, IDENTIFIER_KIND, PREPROC_ARG_KIND, TYPE_IDENTIFIER_KIND,
         hover::hover,
         locals, parse,
         types::{Ident, SymbolKind},
@@ -187,11 +187,25 @@ impl Document {
             .root_node()
             .descendant_for_byte_range(byte, byte)?;
 
-        if let IDENTIFIER_KIND | FIELD_IDENTIFIER_KIND | TYPE_IDENTIFIER_KIND = node.kind_id() {
-            let ident = Ident::from_node(node, &self.source.to_bytes(), self.encoding);
-            Some(ident)
-        } else {
-            None
+        match node.kind_id() {
+            IDENTIFIER_KIND | FIELD_IDENTIFIER_KIND | TYPE_IDENTIFIER_KIND => {
+                let ident = Ident::from_node(node, &self.source.to_bytes(), self.encoding);
+                Some(ident)
+            }
+            PREPROC_ARG_KIND => self
+                .locals
+                .non_root_symbols
+                .binary_search_by(|(s, _)| s.name.compare_pos(pos))
+                .ok()
+                .map(|i| {
+                    let (symbol, bytes) = &self.locals.non_root_symbols[i];
+                    Ident {
+                        bytes: bytes.clone(),
+                        range: symbol.name,
+                        kind: symbol.class.into(),
+                    }
+                }),
+            _ => None,
         }
     }
 
@@ -335,7 +349,7 @@ fn analyze_document(document: &Mutex<Document>) -> anyhow::Result<()> {
         )
     };
 
-    let locals = locals::analyze(tree.root_node(), &source, encoding);
+    let locals = locals::analyze(tree, &source, encoding);
 
     {
         let mut document = document.lock().expect("failed to lock document");

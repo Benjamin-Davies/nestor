@@ -441,6 +441,7 @@ dependencies = [
  "bytes-str",
  "clap",
  "crossbeam-channel",
+ "either",
  "gen-lsp-types",
  "indexmap",
  "itertools",

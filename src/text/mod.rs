@@ -1,4 +1,4 @@
-use std::{fmt, str::FromStr};
+use std::{cmp, fmt, str::FromStr};
 
 use anyhow::Context;
 
@@ -48,6 +48,16 @@ impl PositionRange {
 
     pub fn contains_pos(&self, pos: Position) -> bool {
         self.start <= pos && pos <= self.end
+    }
+
+    pub fn compare_pos(&self, pos: Position) -> cmp::Ordering {
+        if self.start > pos {
+            cmp::Ordering::Greater
+        } else if self.end < pos {
+            cmp::Ordering::Less
+        } else {
+            cmp::Ordering::Equal
+        }
     }
 }
 
@@ -162,7 +172,9 @@ impl FromStr for PositionRange {
 
 #[cfg(test)]
 mod tests {
-    use crate::text::PositionRange;
+    use std::cmp;
+
+    use crate::text::{Position, PositionRange};
 
     #[test]
     fn range_contains() {
@@ -179,5 +191,18 @@ mod tests {
         assert!(c.contains(a));
         assert!(c.contains(b));
         assert!(c.contains(c));
+    }
+
+    #[test]
+    fn range_compare_pos() {
+        let a = "3:0-7:0".parse::<PositionRange>().unwrap();
+
+        let x = "1:0".parse::<Position>().unwrap();
+        let y = "5:0".parse::<Position>().unwrap();
+        let z = "10:0".parse::<Position>().unwrap();
+
+        assert_eq!(a.compare_pos(x), cmp::Ordering::Greater);
+        assert_eq!(a.compare_pos(y), cmp::Ordering::Equal);
+        assert_eq!(a.compare_pos(z), cmp::Ordering::Less);
     }
 }

@@ -18,7 +18,6 @@ pub struct Symbol {
     pub kind: SymbolKind,
 }
 
-/// Returns the number of definitions found
 pub fn analyze(path: &Path, encoding: PositionEncoding) -> Vec<Symbol> {
     rayon::scope(|s| {
         let (symbols_tx, symbols_rx) = unbounded();
@@ -84,7 +83,7 @@ pub fn analyze_file(
 ) -> anyhow::Result<Vec<Symbol>> {
     let tree = parse(&source, None)?;
 
-    let globals = globals::analyze(tree.root_node(), source, encoding);
+    let globals = globals::analyze(tree, source, encoding);
 
     let path = Arc::<Path>::from(path);
     let mut symbols = Vec::with_capacity(globals.definitions.len() + globals.symbols.len());

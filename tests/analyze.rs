@@ -14,7 +14,7 @@ const SMALL_C: &str = include_str!("small.c");
 fn test_analyze_globals() {
     let tree = parse(BTREE_C.as_bytes(), None).unwrap();
     let globals = globals::analyze(
-        tree.root_node(),
+        tree,
         Bytes::from_static(BTREE_C.as_bytes()),
         PositionEncoding::Utf8,
     );
@@ -26,7 +26,7 @@ fn test_analyze_globals() {
 fn test_analyze_locals() {
     let tree = parse(BTREE_C.as_bytes(), None).unwrap();
     let locals = locals::analyze(
-        tree.root_node(),
+        tree,
         &BytesStr::from_static(BTREE_C),
         PositionEncoding::Utf8,
     );
@@ -38,7 +38,7 @@ fn test_analyze_locals() {
 fn test_analyze_globals_small() {
     let tree = parse(SMALL_C.as_bytes(), None).unwrap();
     let globals = globals::analyze(
-        tree.root_node(),
+        tree,
         Bytes::from_static(SMALL_C.as_bytes()),
         PositionEncoding::Utf8,
     );
@@ -50,7 +50,7 @@ fn test_analyze_globals_small() {
 fn test_analyze_locals_small() {
     let tree = parse(SMALL_C.as_bytes(), None).unwrap();
     let locals = locals::analyze(
-        tree.root_node(),
+        tree,
         &BytesStr::from_static(SMALL_C),
         PositionEncoding::Utf8,
     );
