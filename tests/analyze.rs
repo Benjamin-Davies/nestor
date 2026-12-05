@@ -13,11 +13,13 @@ const SMALL_C: &str = include_str!("small.c");
 #[test]
 fn test_analyze_globals() {
     let tree = parse(BTREE_C.as_bytes(), None).unwrap();
-    let globals = globals::analyze(
+    let mut globals = globals::analyze(
         tree,
         Bytes::from_static(BTREE_C.as_bytes()),
         PositionEncoding::Utf8,
     );
+    globals.symbols.sort();
+    globals.definitions.sort();
 
     assert_expected("globals_analyze_btree", &globals);
 }
@@ -37,11 +39,13 @@ fn test_analyze_locals() {
 #[test]
 fn test_analyze_globals_small() {
     let tree = parse(SMALL_C.as_bytes(), None).unwrap();
-    let globals = globals::analyze(
+    let mut globals = globals::analyze(
         tree,
         Bytes::from_static(SMALL_C.as_bytes()),
         PositionEncoding::Utf8,
     );
+    globals.symbols.sort();
+    globals.definitions.sort();
 
     assert_expected("globals_analyze_small", &globals);
 }
