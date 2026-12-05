@@ -212,6 +212,9 @@ fn walk_tree<'a>(
             FUNCTION_DECLARATOR_KIND => {
                 if let State::FnDef { new_scope } = state {
                     state = State::FnDefName { new_scope };
+                } else {
+                    stack.push((state, scope, depth));
+                    state = State::FnDefName { new_scope: range };
                 }
 
                 None

@@ -219,3 +219,5 @@ enum Foo {
 };
 
 static int aa, ab[ac] = ad, ae = af;
+
+void fn(int a, int b, int c);

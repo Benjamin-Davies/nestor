@@ -73355,7 +73355,7 @@ Locals {
             Definition {
                 name: 4025:11-4025:28,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 6519:11-6519:28,
@@ -76924,7 +76924,7 @@ Locals {
             Definition {
                 name: 3276:11-3276:22,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 3516:11-3516:22,
@@ -79169,17 +79169,17 @@ Locals {
         b"pPage": [
             Definition {
                 name: 541:33-541:38,
-                scope: 1:0-11601:0,
+                scope: 541:12-541:39,
                 kind: Variable,
             },
             Definition {
                 name: 542:36-542:41,
-                scope: 1:0-11601:0,
+                scope: 542:12-542:42,
                 kind: Variable,
             },
             Definition {
                 name: 543:40-543:45,
-                scope: 1:0-11601:0,
+                scope: 543:12-543:46,
                 kind: Variable,
             },
             Definition {
@@ -81002,7 +81002,7 @@ Locals {
             Definition {
                 name: 541:12-541:23,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 2436:12-2436:23,
@@ -81014,7 +81014,7 @@ Locals {
             Definition {
                 name: 543:12-543:30,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 2427:12-2427:30,
@@ -81026,7 +81026,7 @@ Locals {
             Definition {
                 name: 542:12-542:26,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 2439:12-2439:26,
@@ -81127,7 +81127,7 @@ Locals {
             Definition {
                 name: 793:27-793:44,
                 scope: 1:0-11601:0,
-                kind: Variable,
+                kind: Function,
             },
             Definition {
                 name: 833:27-833:44,
@@ -82306,7 +82306,7 @@ Locals {
             Definition {
                 name: 11390:53-11390:58,
                 scope: 11390:0-11400:1,
-                kind: Variable,
+                kind: Function,
             },
         ],
         b"xRecordCompare": [
