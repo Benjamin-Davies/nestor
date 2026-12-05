@@ -23,6 +23,9 @@ pub enum SymbolKind {
     Variable,
     Function,
     Type,
+    Enum,
+    Struct,
+    Union,
     Field,
     EnumVariant,
     Macro,
@@ -35,6 +38,9 @@ pub enum SymbolKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SymbolClass {
     Type,
+    Enum,
+    Struct,
+    Union,
     Field,
     Other,
 }
@@ -66,6 +72,9 @@ impl SymbolKind {
             SymbolKind::Variable => "variable",
             SymbolKind::Function => "function",
             SymbolKind::Type => "type",
+            SymbolKind::Enum => "enum",
+            SymbolKind::Struct => "struct",
+            SymbolKind::Union => "union",
             SymbolKind::Field => "field",
             SymbolKind::EnumVariant => "enum variant",
             SymbolKind::Macro => "macro",
@@ -97,6 +106,9 @@ impl From<SymbolClass> for SymbolKind {
     fn from(value: SymbolClass) -> Self {
         match value {
             SymbolClass::Type => SymbolKind::Type,
+            SymbolClass::Enum => SymbolKind::Enum,
+            SymbolClass::Struct => SymbolKind::Struct,
+            SymbolClass::Union => SymbolKind::Union,
             SymbolClass::Field => SymbolKind::Field,
             SymbolClass::Other => SymbolKind::Unknown,
         }
@@ -111,6 +123,9 @@ impl From<SymbolKind> for Option<lsp_types::CompletionItemKind> {
             SymbolKind::Variable => Some(K::Variable),
             SymbolKind::Function => Some(K::Function),
             SymbolKind::Type => Some(K::Class),
+            SymbolKind::Enum => Some(K::Enum),
+            SymbolKind::Struct => Some(K::Class),
+            SymbolKind::Union => Some(K::Class),
             SymbolKind::Field => Some(K::Field),
             SymbolKind::EnumVariant => Some(K::EnumMember),
             SymbolKind::Macro => Some(K::Constant),

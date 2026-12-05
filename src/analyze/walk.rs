@@ -7,7 +7,7 @@ use crate::analyze::{
     LEFT_BRACKET_KIND, PARAMETER_DECLARATION_KIND, PREPROC_ARG_KIND, PREPROC_DEF_KIND,
     PREPROC_FUNCTION_DEF_KIND, PREPROC_PARAMS_KIND, RIGHT_BRACKET_KIND, STATIC_KEYWORD_KIND,
     STRUCT_SPECIFIER_KIND, TYPE_DEFINITION_KIND, TYPE_IDENTIFIER_KIND, UNION_SPECIFIER_KIND, parse,
-    types::SymbolKind,
+    types::{SymbolClass, SymbolKind},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,7 +34,7 @@ enum State {
     FnDefName { new_scope: tree_sitter::Range },
     Macro,
     FunctionMacro { new_scope: tree_sitter::Range },
-    TypeDef,
+    TypeDef { class: SymbolClass },
     EnumVariantDef,
 }
 
@@ -257,11 +257,11 @@ fn walk_tree<'a>(
             }
             TYPE_IDENTIFIER_KIND => {
                 let symbol = match state {
-                    State::TypeDef => Symbol {
+                    State::TypeDef { class } => Symbol {
                         node,
                         definition: true,
                         scope,
-                        kind: SymbolKind::Type,
+                        kind: class.into(),
                     },
                     _ => Symbol {
                         node,
@@ -273,12 +273,35 @@ fn walk_tree<'a>(
 
                 Some(Either::Left(symbol))
             }
-            TYPE_DEFINITION_KIND
-            | ENUM_SPECIFIER_KIND
-            | STRUCT_SPECIFIER_KIND
-            | UNION_SPECIFIER_KIND => {
+            TYPE_DEFINITION_KIND => {
                 stack.push((state, scope, depth));
-                state = State::TypeDef;
+                state = State::TypeDef {
+                    class: SymbolClass::Type,
+                };
+
+                None
+            }
+            ENUM_SPECIFIER_KIND => {
+                stack.push((state, scope, depth));
+                state = State::TypeDef {
+                    class: SymbolClass::Enum,
+                };
+
+                None
+            }
+            STRUCT_SPECIFIER_KIND => {
+                stack.push((state, scope, depth));
+                state = State::TypeDef {
+                    class: SymbolClass::Struct,
+                };
+
+                None
+            }
+            UNION_SPECIFIER_KIND => {
+                stack.push((state, scope, depth));
+                state = State::TypeDef {
+                    class: SymbolClass::Union,
+                };
 
                 None
             }

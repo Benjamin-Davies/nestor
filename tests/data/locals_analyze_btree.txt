@@ -2655,7 +2655,7 @@ Locals {
         b"CellArray": [
             Symbol {
                 name: 7590:15-7590:24,
-                class: Type,
+                class: Other,
             },
             Symbol {
                 name: 7590:25-7590:34,
@@ -2663,7 +2663,7 @@ Locals {
             },
             Symbol {
                 name: 7591:7-7591:16,
-                class: Type,
+                class: Other,
             },
             Symbol {
                 name: 7604:30-7604:39,
@@ -3081,15 +3081,15 @@ Locals {
             },
             Symbol {
                 name: 4699:9-4699:16,
-                class: Type,
+                class: Other,
             },
             Symbol {
                 name: 4766:9-4766:16,
-                class: Type,
+                class: Other,
             },
             Symbol {
                 name: 4779:9-4779:16,
-                class: Type,
+                class: Other,
             },
         ],
         b"LARGEST_INT64": [
@@ -72861,7 +72861,7 @@ Locals {
             Definition {
                 name: 7590:15-7590:24,
                 scope: 1:0-11601:0,
-                kind: Type,
+                kind: Struct,
             },
             Definition {
                 name: 7590:25-7590:34,
@@ -72871,7 +72871,7 @@ Locals {
             Definition {
                 name: 7591:7-7591:16,
                 scope: 1:0-11601:0,
-                kind: Type,
+                kind: Struct,
             },
         ],
         b"GLOBAL": [
@@ -72914,17 +72914,17 @@ Locals {
             Definition {
                 name: 4699:9-4699:16,
                 scope: 4695:0-4761:1,
-                kind: Type,
+                kind: Struct,
             },
             Definition {
                 name: 4766:9-4766:16,
                 scope: 4762:0-4774:1,
-                kind: Type,
+                kind: Struct,
             },
             Definition {
                 name: 4779:9-4779:16,
                 scope: 4775:0-4787:1,
-                kind: Type,
+                kind: Struct,
             },
         ],
         b"MSG": [

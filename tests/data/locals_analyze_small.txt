@@ -59,7 +59,7 @@ Locals {
         b"CellArray": [
             Symbol {
                 name: 202:15-202:24,
-                class: Type,
+                class: Other,
             },
             Symbol {
                 name: 202:25-202:34,
@@ -67,7 +67,7 @@ Locals {
             },
             Symbol {
                 name: 203:7-203:16,
-                class: Type,
+                class: Other,
             },
         ],
         b"FOO": [
@@ -79,7 +79,7 @@ Locals {
         b"Foo": [
             Symbol {
                 name: 213:5-213:8,
-                class: Type,
+                class: Other,
             },
         ],
         b"GCC": [
@@ -1075,7 +1075,7 @@ Locals {
             Definition {
                 name: 202:15-202:24,
                 scope: 1:0-224:0,
-                kind: Type,
+                kind: Struct,
             },
             Definition {
                 name: 202:25-202:34,
@@ -1085,7 +1085,7 @@ Locals {
             Definition {
                 name: 203:7-203:16,
                 scope: 1:0-224:0,
-                kind: Type,
+                kind: Struct,
             },
         ],
         b"FOO": [
@@ -1099,7 +1099,7 @@ Locals {
             Definition {
                 name: 213:5-213:8,
                 scope: 1:0-224:0,
-                kind: Type,
+                kind: Enum,
             },
         ],
         b"IfNotOmitAV": [
