@@ -1,12 +1,15 @@
+use std::iter;
+
 use bytes::Bytes;
 use either::Either;
 
 use crate::analyze::{
-    DECLARATION_KIND, ENUM_SPECIFIER_KIND, ENUMERATOR_KIND, EQUALS_KIND, FIELD_DECLARATION_KIND,
-    FIELD_IDENTIFIER_KIND, FUNCTION_DECLARATOR_KIND, FUNCTION_DEFINITION_KIND, IDENTIFIER_KIND,
-    LEFT_BRACKET_KIND, PARAMETER_DECLARATION_KIND, PREPROC_ARG_KIND, PREPROC_DEF_KIND,
-    PREPROC_FUNCTION_DEF_KIND, PREPROC_PARAMS_KIND, RIGHT_BRACKET_KIND, STATIC_KEYWORD_KIND,
-    STRUCT_SPECIFIER_KIND, TYPE_DEFINITION_KIND, TYPE_IDENTIFIER_KIND, UNION_SPECIFIER_KIND, parse,
+    DECLARATION_KIND, ENUM_SPECIFIER_KIND, ENUMERATOR_KIND, ENUMERATOR_LIST_KIND, EQUALS_KIND,
+    FIELD_DECLARATION_KIND, FIELD_DECLARATION_LIST_KIND, FIELD_IDENTIFIER_KIND,
+    FUNCTION_DECLARATOR_KIND, FUNCTION_DEFINITION_KIND, IDENTIFIER_KIND, LEFT_BRACKET_KIND,
+    PARAMETER_DECLARATION_KIND, PREPROC_ARG_KIND, PREPROC_DEF_KIND, PREPROC_FUNCTION_DEF_KIND,
+    PREPROC_PARAMS_KIND, RIGHT_BRACKET_KIND, STATIC_KEYWORD_KIND, STRUCT_SPECIFIER_KIND,
+    TYPE_DEFINITION_KIND, TYPE_IDENTIFIER_KIND, UNION_SPECIFIER_KIND, parse,
     types::{SymbolClass, SymbolKind},
 };
 
@@ -26,15 +29,25 @@ pub enum Scope {
 }
 
 #[derive(Debug, Clone, Copy)]
-enum State {
+enum State<'a> {
     Start,
     VarDef,
     VarDefArraySize,
-    FnDef { new_scope: tree_sitter::Range },
-    FnDefName { new_scope: tree_sitter::Range },
+    FnDef {
+        new_scope: tree_sitter::Range,
+    },
+    FnDefName {
+        new_scope: tree_sitter::Range,
+    },
     Macro,
-    FunctionMacro { new_scope: tree_sitter::Range },
-    TypeDef { class: SymbolClass },
+    FunctionMacro {
+        new_scope: tree_sitter::Range,
+    },
+    TypeDef {
+        name: Option<tree_sitter::Node<'a>>,
+        definition: bool,
+        class: SymbolClass,
+    },
     EnumVariantDef,
 }
 
@@ -73,239 +86,245 @@ fn walk_tree<'a>(
     let mut scope = Scope::Global;
     let mut stack = Vec::<(State, Scope, usize)>::new();
 
-    walk_preorder(node).filter_map(move |(node, depth)| {
-        let kind = node.kind_id();
-        let range = node.range();
+    let mut nodes = walk_preorder(node);
+    let mut pending_node = None;
+    iter::from_fn(move || {
+        loop {
+            if pending_node.is_none() {
+                pending_node = nodes.next();
+            }
+            let (node, depth) = pending_node?;
 
-        while let Some(&(next_state, next_scope, next_depth)) = stack.last()
-            && next_depth >= depth
-        {
-            state = next_state;
-            scope = next_scope;
-            stack.pop();
-        }
+            let kind = node.kind_id();
+            let range = node.range();
 
-        if let Scope::Block(r) = &scope
-            && !range_contains(r, &range)
-        {
-            scope = Scope::Global;
-        }
+            while let Some(&(next_state, next_scope, next_depth)) = stack.last()
+                && next_depth >= depth
+            {
+                let last_state = state;
+                state = next_state;
+                scope = next_scope;
+                stack.pop();
 
-        match kind {
-            IDENTIFIER_KIND => {
-                let symbol;
-                match state {
-                    State::VarDef => {
-                        symbol = Symbol {
+                if let State::TypeDef {
+                    name: Some(name),
+                    definition,
+                    class,
+                } = last_state
+                {
+                    return Some(Either::Left(Symbol {
+                        node: name,
+                        definition,
+                        scope,
+                        kind: class.into(),
+                    }));
+                }
+            }
+
+            pending_node = None;
+
+            if let Scope::Block(r) = &scope
+                && !range_contains(r, &range)
+            {
+                scope = Scope::Global;
+            }
+
+            match kind {
+                IDENTIFIER_KIND => {
+                    let symbol;
+                    match state {
+                        State::VarDef => {
+                            symbol = Symbol {
+                                node,
+                                definition: true,
+                                scope,
+                                kind: SymbolKind::Variable,
+                            };
+                        }
+                        State::FnDefName { new_scope } => {
+                            symbol = Symbol {
+                                node,
+                                definition: true,
+                                scope,
+                                kind: SymbolKind::Function,
+                            };
+
+                            state = State::Start;
+                            scope = Scope::Block(new_scope);
+                        }
+                        State::Macro => {
+                            symbol = Symbol {
+                                node,
+                                definition: true,
+                                scope,
+                                kind: SymbolKind::Macro,
+                            };
+                        }
+                        State::FunctionMacro { new_scope } => {
+                            symbol = Symbol {
+                                node,
+                                definition: true,
+                                scope,
+                                kind: SymbolKind::FunctionMacro,
+                            };
+
+                            state = State::Start;
+                            scope = Scope::Block(new_scope);
+                        }
+                        State::EnumVariantDef => {
+                            symbol = Symbol {
+                                node,
+                                definition: true,
+                                scope,
+                                kind: SymbolKind::EnumVariant,
+                            };
+                        }
+                        _ => {
+                            symbol = Symbol {
+                                node,
+                                definition: false,
+                                scope,
+                                kind: SymbolKind::Unknown,
+                            };
+                        }
+                    }
+
+                    return Some(Either::Left(symbol));
+                }
+                PREPROC_ARG_KIND => {
+                    let range = node.range();
+
+                    return Some(Either::Right(range));
+                }
+                STATIC_KEYWORD_KIND => {
+                    if scope == Scope::Global {
+                        scope = Scope::File;
+                    }
+                }
+                LEFT_BRACKET_KIND => {
+                    if let State::VarDef = state {
+                        state = State::VarDefArraySize;
+                    }
+                }
+                RIGHT_BRACKET_KIND => {
+                    if let State::VarDefArraySize = state {
+                        state = State::VarDef;
+                    }
+                }
+                EQUALS_KIND => {
+                    match state {
+                        State::VarDef | State::EnumVariantDef => {
+                            // Pop this once we've left the init_declarator
+                            stack.push((state, scope, depth - 1));
+                            state = State::Start;
+                        }
+                        _ => {}
+                    }
+                }
+                DECLARATION_KIND | PARAMETER_DECLARATION_KIND | FIELD_DECLARATION_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::VarDef;
+                }
+                ENUMERATOR_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::EnumVariantDef;
+                }
+                FUNCTION_DEFINITION_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::FnDef { new_scope: range };
+                }
+                FUNCTION_DECLARATOR_KIND => {
+                    if let State::FnDef { new_scope } = state {
+                        state = State::FnDefName { new_scope };
+                    } else {
+                        stack.push((state, scope, depth));
+                        state = State::FnDefName { new_scope: range };
+                    }
+                }
+                PREPROC_DEF_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::Macro;
+                }
+                PREPROC_FUNCTION_DEF_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::FunctionMacro { new_scope: range };
+                }
+                PREPROC_PARAMS_KIND => {
+                    stack.push((State::Start, scope, depth));
+                    state = State::VarDef;
+                }
+                FIELD_IDENTIFIER_KIND => {
+                    let symbol = match state {
+                        State::VarDef => Symbol {
                             node,
                             definition: true,
                             scope,
-                            kind: SymbolKind::Variable,
-                        };
-                    }
-                    State::FnDefName { new_scope } => {
-                        symbol = Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::Function,
-                        };
-
-                        state = State::Start;
-                        scope = Scope::Block(new_scope);
-                    }
-                    State::Macro => {
-                        symbol = Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::Macro,
-                        };
-                    }
-                    State::FunctionMacro { new_scope } => {
-                        symbol = Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::FunctionMacro,
-                        };
-
-                        state = State::Start;
-                        scope = Scope::Block(new_scope);
-                    }
-                    State::EnumVariantDef => {
-                        symbol = Symbol {
-                            node,
-                            definition: true,
-                            scope,
-                            kind: SymbolKind::EnumVariant,
-                        };
-                    }
-                    _ => {
-                        symbol = Symbol {
+                            kind: SymbolKind::Field,
+                        },
+                        _ => Symbol {
                             node,
                             definition: false,
                             scope,
-                            kind: SymbolKind::Unknown,
+                            kind: SymbolKind::Field,
+                        },
+                    };
+
+                    return Some(Either::Left(symbol));
+                }
+                TYPE_IDENTIFIER_KIND => match &mut state {
+                    State::TypeDef { name, .. } => {
+                        *name = Some(node);
+                    }
+                    _ => {
+                        let symbol = Symbol {
+                            node,
+                            definition: false,
+                            scope,
+                            kind: SymbolKind::Type,
                         };
+
+                        return Some(Either::Left(symbol));
                     }
-                }
-
-                Some(Either::Left(symbol))
-            }
-            PREPROC_ARG_KIND => {
-                let range = node.range();
-
-                Some(Either::Right(range))
-            }
-            STATIC_KEYWORD_KIND => {
-                if scope == Scope::Global {
-                    scope = Scope::File;
-                }
-
-                None
-            }
-            LEFT_BRACKET_KIND => {
-                if let State::VarDef = state {
-                    state = State::VarDefArraySize;
-                }
-
-                None
-            }
-            RIGHT_BRACKET_KIND => {
-                if let State::VarDefArraySize = state {
-                    state = State::VarDef;
-                }
-
-                None
-            }
-            EQUALS_KIND => {
-                match state {
-                    State::VarDef | State::EnumVariantDef => {
-                        // Pop this once we've left the init_declarator
-                        stack.push((state, scope, depth - 1));
-                        state = State::Start;
-                    }
-                    _ => {}
-                }
-
-                None
-            }
-            DECLARATION_KIND | PARAMETER_DECLARATION_KIND | FIELD_DECLARATION_KIND => {
-                stack.push((state, scope, depth));
-                state = State::VarDef;
-
-                None
-            }
-            ENUMERATOR_KIND => {
-                stack.push((state, scope, depth));
-                state = State::EnumVariantDef;
-
-                None
-            }
-            FUNCTION_DEFINITION_KIND => {
-                stack.push((state, scope, depth));
-                state = State::FnDef { new_scope: range };
-
-                None
-            }
-            FUNCTION_DECLARATOR_KIND => {
-                if let State::FnDef { new_scope } = state {
-                    state = State::FnDefName { new_scope };
-                } else {
+                },
+                TYPE_DEFINITION_KIND => {
                     stack.push((state, scope, depth));
-                    state = State::FnDefName { new_scope: range };
+                    state = State::TypeDef {
+                        name: None,
+                        definition: true,
+                        class: SymbolClass::Type,
+                    };
                 }
-
-                None
-            }
-            PREPROC_DEF_KIND => {
-                stack.push((state, scope, depth));
-                state = State::Macro;
-
-                None
-            }
-            PREPROC_FUNCTION_DEF_KIND => {
-                stack.push((state, scope, depth));
-                state = State::FunctionMacro { new_scope: range };
-
-                None
-            }
-            PREPROC_PARAMS_KIND => {
-                stack.push((State::Start, scope, depth));
-                state = State::VarDef;
-
-                None
-            }
-            FIELD_IDENTIFIER_KIND => {
-                let symbol = match state {
-                    State::VarDef => Symbol {
-                        node,
-                        definition: true,
-                        scope,
-                        kind: SymbolKind::Field,
-                    },
-                    _ => Symbol {
-                        node,
+                ENUM_SPECIFIER_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::TypeDef {
+                        name: None,
                         definition: false,
-                        scope,
-                        kind: SymbolKind::Field,
-                    },
-                };
-
-                Some(Either::Left(symbol))
-            }
-            TYPE_IDENTIFIER_KIND => {
-                let symbol = match state {
-                    State::TypeDef { class } => Symbol {
-                        node,
-                        definition: true,
-                        scope,
-                        kind: class.into(),
-                    },
-                    _ => Symbol {
-                        node,
+                        class: SymbolClass::Enum,
+                    };
+                }
+                STRUCT_SPECIFIER_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::TypeDef {
+                        name: None,
                         definition: false,
-                        scope,
-                        kind: SymbolKind::Type,
-                    },
-                };
-
-                Some(Either::Left(symbol))
+                        class: SymbolClass::Struct,
+                    };
+                }
+                UNION_SPECIFIER_KIND => {
+                    stack.push((state, scope, depth));
+                    state = State::TypeDef {
+                        name: None,
+                        definition: false,
+                        class: SymbolClass::Union,
+                    };
+                }
+                FIELD_DECLARATION_LIST_KIND | ENUMERATOR_LIST_KIND => {
+                    if let State::TypeDef { definition, .. } = &mut state {
+                        *definition = true;
+                    }
+                }
+                _ => {}
             }
-            TYPE_DEFINITION_KIND => {
-                stack.push((state, scope, depth));
-                state = State::TypeDef {
-                    class: SymbolClass::Type,
-                };
-
-                None
-            }
-            ENUM_SPECIFIER_KIND => {
-                stack.push((state, scope, depth));
-                state = State::TypeDef {
-                    class: SymbolClass::Enum,
-                };
-
-                None
-            }
-            STRUCT_SPECIFIER_KIND => {
-                stack.push((state, scope, depth));
-                state = State::TypeDef {
-                    class: SymbolClass::Struct,
-                };
-
-                None
-            }
-            UNION_SPECIFIER_KIND => {
-                stack.push((state, scope, depth));
-                state = State::TypeDef {
-                    class: SymbolClass::Union,
-                };
-
-                None
-            }
-            _ => None,
         }
     })
 }

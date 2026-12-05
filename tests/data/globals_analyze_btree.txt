@@ -17647,7 +17647,6 @@ Globals {
         "BTALLOC_EXACT": macro (60:8-60:21),
         "BTALLOC_LE": macro (61:8-61:18),
         "BTREE_CLEAR_CELL": function macro (7058:8-7058:24),
-        "CellArray": struct (7590:15-7590:24),
         "CellArray": type (7590:25-7590:34),
         "CellArray": struct (7591:7-7591:16),
         "IfNotOmitAV": function macro (70:8-70:19),

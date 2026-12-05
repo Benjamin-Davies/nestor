@@ -60,8 +60,10 @@ kinds! {
     function_declarator = 230;
     array_declarator = 236;
     enum_specifier = 247;
+    enumerator_list = 248;
     struct_specifier = 249;
     union_specifier = 250;
+    field_declaration_list = 251;
     field_declaration = 253;
     enumerator = 256;
     parameter_declaration = 260;

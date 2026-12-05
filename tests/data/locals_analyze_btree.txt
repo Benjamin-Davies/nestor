@@ -72859,11 +72859,6 @@ Locals {
         ],
         b"CellArray": [
             Definition {
-                name: 7590:15-7590:24,
-                scope: 1:0-11601:0,
-                kind: Struct,
-            },
-            Definition {
                 name: 7590:25-7590:34,
                 scope: 1:0-11601:0,
                 kind: Type,
@@ -72908,23 +72903,6 @@ Locals {
                 name: 72:8-72:19,
                 scope: 1:0-11601:0,
                 kind: FunctionMacro,
-            },
-        ],
-        b"KeyInfo": [
-            Definition {
-                name: 4699:9-4699:16,
-                scope: 4695:0-4761:1,
-                kind: Struct,
-            },
-            Definition {
-                name: 4766:9-4766:16,
-                scope: 4762:0-4774:1,
-                kind: Struct,
-            },
-            Definition {
-                name: 4779:9-4779:16,
-                scope: 4775:0-4787:1,
-                kind: Struct,
             },
         ],
         b"MSG": [
