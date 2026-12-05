@@ -6,6 +6,7 @@ use itertools::Itertools;
 
 use crate::{
     analyze::{globals, parse, types::SymbolKind},
+    options::GlobalsOptions,
     text::{PositionEncoding, PositionRange},
 };
 
@@ -18,12 +19,12 @@ pub struct Symbol {
     pub kind: SymbolKind,
 }
 
-pub fn analyze(path: &Path, encoding: PositionEncoding) -> Vec<Symbol> {
+pub fn analyze(path: &Path, encoding: PositionEncoding, options: &GlobalsOptions) -> Vec<Symbol> {
     rayon::scope(|s| {
         let (symbols_tx, symbols_rx) = unbounded();
 
         s.spawn(|s| {
-            if let Err(err) = analyze_inner(s, path, encoding, symbols_tx) {
+            if let Err(err) = analyze_inner(s, path, encoding, symbols_tx, options) {
                 tracing::error!("Error analyzing folder {path:?}: {err}");
             }
         });
@@ -32,13 +33,14 @@ pub fn analyze(path: &Path, encoding: PositionEncoding) -> Vec<Symbol> {
     })
 }
 
-fn analyze_inner(
-    scope: &rayon::Scope,
+fn analyze_inner<'a>(
+    scope: &rayon::Scope<'a>,
     path: &Path,
     encoding: PositionEncoding,
     symbols_tx: Sender<Vec<Symbol>>,
+    options: &'a GlobalsOptions,
 ) -> anyhow::Result<()> {
-    if exclude_path(path) {
+    if options.ignore_path(path) {
         return Ok(());
     }
 
@@ -57,12 +59,12 @@ fn analyze_inner(
             let entry_path = entry.path();
             let symbols_tx = symbols_tx.clone();
 
-            scope.spawn(
-                move |s| match analyze_inner(s, &entry_path, encoding, symbols_tx) {
+            scope.spawn(move |s| {
+                match analyze_inner(s, &entry_path, encoding, symbols_tx, options) {
                     Ok(()) => {}
                     Err(err) => tracing::error!("Error analyzing dir: {err:?}"),
-                },
-            );
+                }
+            });
         }
     } else {
         tracing::info!("Path does not point to file or dir: {path:?}");
@@ -136,16 +138,6 @@ fn consolidate_symbols(symbols: &mut [Symbol]) {
         }
         symbol.name = buf.slice(..symbol.name.len());
         next_start = symbol.name.len();
-    }
-}
-
-const EXCLUDED_PATH_COMPONENTS: &[&str] = &["dist", "build", "out", "output", "target"];
-
-fn exclude_path(path: &Path) -> bool {
-    if let Some(file_name) = path.file_name().and_then(|s| s.to_str()) {
-        file_name.starts_with(".") && EXCLUDED_PATH_COMPONENTS.contains(&file_name)
-    } else {
-        false
     }
 }
 

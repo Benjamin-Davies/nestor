@@ -4,6 +4,7 @@ pub mod locals;
 pub mod logging;
 pub mod memory;
 pub mod messages;
+pub mod options;
 pub mod server;
 pub mod text;
 pub mod utils;

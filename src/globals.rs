@@ -17,6 +17,7 @@ use crate::{
         dirs, hover, parse,
         types::{Ident, SymbolKind},
     },
+    options::GlobalsOptions,
     text::{PositionEncoding, PositionRange, buffer::TextBuffer, markdown::Markdown},
     utils::binary_search_range_by_key,
 };
@@ -58,10 +59,10 @@ enum LoadCommand {
 }
 
 impl GlobalsStore {
-    pub fn new(encoding: PositionEncoding) -> Self {
+    pub fn new(encoding: PositionEncoding, options: GlobalsOptions) -> Self {
         let (load_queue_tx, load_queue_rx) = unbounded();
 
-        std::thread::spawn(move || load_files(load_queue_rx, encoding));
+        std::thread::spawn(move || load_files(load_queue_rx, encoding, &options));
 
         Self {
             workspace_folders: Vec::new(),
@@ -234,13 +235,17 @@ impl From<&dirs::Symbol> for Symbol {
 
 // This function receives weak node handles so that we can discard them if all
 // files are closed.
-fn load_files(load_queue_rx: Receiver<LoadCommand>, encoding: PositionEncoding) {
+fn load_files(
+    load_queue_rx: Receiver<LoadCommand>,
+    encoding: PositionEncoding,
+    options: &GlobalsOptions,
+) {
     while let Ok(load_command) = load_queue_rx.recv() {
         match load_command {
             LoadCommand::LoadRoot(path, root_data) => {
                 let start = Instant::now();
 
-                let mut symbols = dirs::analyze(&path, encoding);
+                let mut symbols = dirs::analyze(&path, encoding, options);
 
                 let stop = Instant::now();
                 tracing::info!(

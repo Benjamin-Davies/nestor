@@ -16,6 +16,7 @@ use lsp_types::{
 
 use crate::{
     messages::{Notification, Request, Response},
+    options::InitializationOptions,
     text::{Change, Position, PositionEncoding},
     workspace::{OptionalVersionedUri, Workspace},
 };
@@ -29,6 +30,9 @@ pub fn run_server(connection: lsp_server::Connection) -> anyhow::Result<()> {
     let (initialize_id, initialize_params) = connection.initialize_start()?;
 
     let init_params = serde_json::from_value::<lsp_types::InitializeParams>(initialize_params)?;
+
+    let json_options = init_params.initialization_options.unwrap_or_default();
+    let options = serde_json::from_value::<InitializationOptions>(json_options)?;
 
     let encoding = choose_position_encoding(&init_params.capabilities);
 
@@ -53,7 +57,7 @@ pub fn run_server(connection: lsp_server::Connection) -> anyhow::Result<()> {
         .map(|f| f.uri);
     let mut server = Server {
         connection,
-        workspace: Workspace::new(encoding, folders),
+        workspace: Workspace::new(encoding, folders, &options),
     };
     loop {
         let message = server.connection.receiver.recv()?;
@@ -80,9 +84,10 @@ pub fn run_server(connection: lsp_server::Connection) -> anyhow::Result<()> {
 fn choose_position_encoding(capabilities: &lsp_types::ClientCapabilities) -> PositionEncoding {
     let mut has_utf8 = false;
     if let Some(general) = &capabilities.general
-        && let Some(encodings) = &general.position_encodings {
-            has_utf8 = encodings.contains(&PositionEncodingKind::UTF8);
-        }
+        && let Some(encodings) = &general.position_encodings
+    {
+        has_utf8 = encodings.contains(&PositionEncodingKind::UTF8);
+    }
 
     if has_utf8 {
         PositionEncoding::Utf8

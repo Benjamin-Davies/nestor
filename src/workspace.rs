@@ -7,6 +7,7 @@ use crate::{
     analyze::{KEYWORDS, types::SymbolKind},
     globals::{GlobalsHoverCache, GlobalsStore},
     locals::LocalsStore,
+    options::{GlobalsOptions, InitializationOptions},
     text::{Change, Position, PositionEncoding, PositionRange, markdown::Markdown},
 };
 
@@ -23,10 +24,16 @@ pub struct OptionalVersionedUri {
 }
 
 impl Workspace {
-    pub fn new(encoding: PositionEncoding, folders: impl IntoIterator<Item = Url>) -> Self {
+    pub fn new(
+        encoding: PositionEncoding,
+        folders: impl IntoIterator<Item = Url>,
+        options: &InitializationOptions,
+    ) -> Self {
+        tracing::info!("Initializing {options:?}");
+
         let locals_store = LocalsStore::new(encoding);
 
-        let mut globals_store = GlobalsStore::new(encoding);
+        let mut globals_store = GlobalsStore::new(encoding, GlobalsOptions::new(options));
         globals_store.set_workspace_folders(folders);
 
         Self {
